@@ -1,6 +1,7 @@
 {
-  "name": "ds_sec_dep",
-  "version": "1.0.0",
+  "name": "ds_rad_stat",
+
+  "version": "0.1.0",
   "main": "bot.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1"
@@ -16,8 +17,13 @@
   },
   "homepage": "https://github.com/DrWhilson/DS_Sec_Dep#readme",
   "dependencies": {
-    "discord.js": "^14.14.1",
+    "@discordjs/voice": "^0.19.2",
+    "discord.js": "^14.26.4",
+    "ffmpeg-static": "^5.3.0",
+    "libsodium-wrappers": "^0.8.4",
     "nvm": "^0.0.4"
   },
-  "description": ""
+  "description": "",
+  "keywords": [],
+  "type": "commonjs"
 }
