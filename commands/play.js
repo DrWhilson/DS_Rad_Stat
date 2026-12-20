@@ -114,6 +114,6 @@ module.exports = {
         playerData.player = player;
         connection.subscribe(player);
 
-        await interaction.reply(`▶️ Начал эфир: играю ${musicFiles.length} треков из папки music с переключениями звуков из noises`);
+        await interaction.reply(`▶️ Вещание начинается! Сегодня в программе ${musicFiles.length} прекрасных композиций предоставленных вам нашим Высшем Командованием!`);
     },
 };
