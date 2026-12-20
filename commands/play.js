@@ -1,4 +1,5 @@
 const path = require('node:path');
+const fs = require('node:fs');
 const { SlashCommandBuilder, ChannelType } = require('discord.js');
 const {
     joinVoiceChannel,
@@ -28,7 +29,7 @@ module.exports = {
         let connection = getVoiceConnection(guild.id);
 
         if (!connection) {
-            // 3. Ищем канал "Радиоэфир"
+            // 3. Ищем канал "Радиорубка"
             const radioChannel = guild.channels.cache.find(
                 c => c.name === RADIO_CHANNEL_NAME && c.type === ChannelType.GuildVoice
             );
@@ -52,13 +53,47 @@ module.exports = {
             interaction.client.players.set(guild.id, playerData);
         }
 
-        // 5. Создаём плеер и зацикливаем файл
-        const filePath = path.join(__dirname, '../music/', 'Beholder.mp3');
-        const createResource = () => createAudioResource(filePath);
+        // 5. Загружаем файлы из папок music и noises
+        const musicDir = path.join(__dirname, '../music');
+        const noiseDir = path.join(__dirname, '../noises');
 
+        const musicFiles = fs.readdirSync(musicDir).filter(f => f.match(/\.(mp3|wav|ogg|m4a)$/i));
+        const noiseFiles = fs.readdirSync(noiseDir).filter(f => f.match(/\.(mp3|wav|ogg|m4a)$/i));
+
+        if (musicFiles.length === 0) {
+            return interaction.reply({ content: '❌ В папке music нет аудиофайлов.', ephemeral: true });
+        }
+
+        // Создаем аудио-плеер
         const player = createAudioPlayer({
             behaviors: { noSubscriber: NoSubscriberBehavior.Pause },
         });
+
+        let musicIndex = 0;
+
+        function playNextMusic() {
+            // Включаем трек из папки music
+            const musicFile = musicFiles[musicIndex];
+            musicIndex = (musicIndex + 1) % musicFiles.length; // циклическое переключение
+            const musicPath = path.join(musicDir, musicFile);
+            const musicResource = createAudioResource(musicPath);
+
+            player.play(musicResource);
+
+            // После завершения трека включаем случайный звук из noises (если есть)
+            player.once(AudioPlayerStatus.Idle, () => {
+                if (noiseFiles.length > 0) {
+                    const noiseFile = noiseFiles[Math.floor(Math.random() * noiseFiles.length)];
+                    const noisePath = path.join(noiseDir, noiseFile);
+                    const noiseResource = createAudioResource(noisePath);
+                    player.play(noiseResource);
+                }
+                // После звука (или сразу, если noises нет) идёт следующий трек
+                player.once(AudioPlayerStatus.Idle, () => {
+                    playNextMusic();
+                });
+            });
+        }
 
         // Логирование состояния плеера
         player.on('stateChange', (oldState, newState) => {
@@ -66,32 +101,19 @@ module.exports = {
         });
 
         player.on(AudioPlayerStatus.Idle, () => {
-            console.log(`[Player] Плеер в состоянии Idle, запускаю заново...`);
-            player.play(createResource());
+            console.log(`[Player] Плеер в состоянии Idle`);
         });
 
         player.on('error', (error) => {
             console.error(`[Player] Ошибка:`, error);
-            player.play(createResource());
         });
 
-        console.log(`[DEBUG] Создаю ресурс из файла: ${filePath}`);
-        const resource = createResource();
-        console.log(`[DEBUG] Ресурс создан, запускаю плеер...`);
-
-        player.play(resource);
-        console.log(`[DEBUG] Плеер запущен`);
-
-        player.play(createResource());
-        player.on(AudioPlayerStatus.Idle, () => player.play(createResource()));
-        player.on('error', err => {
-            console.error('[Player error]', err);
-            player.play(createResource());
-        });
+        // Начинаем воспроизведение
+        playNextMusic();
 
         playerData.player = player;
         connection.subscribe(player);
 
-        await interaction.reply(`▶️ Начал эфир`);
+        await interaction.reply(`▶️ Начал эфир: играю ${musicFiles.length} треков из папки music с переключениями звуков из noises`);
     },
 };
