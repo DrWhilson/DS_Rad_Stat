@@ -96,13 +96,13 @@ module.exports = {
         }
 
         // Логирование состояния плеера
-        player.on('stateChange', (oldState, newState) => {
-            console.log(`[Player] Состояние изменилось: ${oldState.status} -> ${newState.status}`);
-        });
-
-        player.on(AudioPlayerStatus.Idle, () => {
-            console.log(`[Player] Плеер в состоянии Idle`);
-        });
+        // player.on('stateChange', (oldState, newState) => {
+        //     console.log(`[Player] Состояние изменилось: ${oldState.status} -> ${newState.status}`);
+        // });
+        //
+        // player.on(AudioPlayerStatus.Idle, () => {
+        //     console.log(`[Player] Плеер в состоянии Idle`);
+        // });
 
         player.on('error', (error) => {
             console.error(`[Player] Ошибка:`, error);
