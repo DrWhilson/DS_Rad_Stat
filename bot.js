@@ -18,7 +18,7 @@ client.players = new Collection();
 // Загрузка файлов команд
 const commandsPath = path.join(__dirname, 'commands');
 const commandFiles = fs.readdirSync(commandsPath).filter(file => file.endsWith('.js'));
-console.log(`[INFO] Загрузка файлов команд`);
+// console.log(`[INFO] Загрузка файлов команд`);
 
 for (const file of commandFiles) {
     const filePath = path.join(commandsPath, file);
@@ -26,7 +26,7 @@ for (const file of commandFiles) {
     if ('data' in command && 'execute' in command) {
         client.commands.set(command.data.name, command);
     } else {
-        console.log(`[WARN] Команда в ${filePath} не имеет поля data или execute`);
+        // console.log(`[WARN] Команда в ${filePath} не имеет поля data или execute`);
     }
 }
 
@@ -46,7 +46,7 @@ client.on(Events.InteractionCreate, async interaction => {
 });
 
 client.once(Events.ClientReady, c => {
-    console.log(`[INFO] ${c.user.username} запустился`);
+    // console.log(`[INFO] ${c.user.username} запустился`);
 });
 
 client.login(config.token);
