@@ -13,6 +13,6 @@ module.exports = {
 
         connection.destroy();
         interaction.client.players.delete(interaction.guild.id);
-        await interaction.reply('👋 Отключился от голосового канала.');
+        await interaction.reply('👋  На сегодня вещание завершается. До новых встреч, Граждане!.');
     },
 };
